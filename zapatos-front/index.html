@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>App Zapatos - Crear</title>
+
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input { margin-bottom: 10px; }
+    #msg { font-weight: bold; margin-top: 10px; }
+    pre { background: #eee; padding: 10px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Crear zapato</h1>
+    <form id="formZapato">
+        
+        <input id="endpoint" type="hidden" value="http://localhost:3000/zapatos">
+        
+        <label>Marca (brand)<br>
+            <input name="brand" type="text" required>
+        </label><br>
+        <label>Modelo (model)<br>
+            <input name="model" type="text" required>
+        </label><br>
+        <label>Talla (size)<br>
+            <input name="size" type="number" required>
+        </label><br>
+        <label>Color<br>
+            <input name="color" type="text" required>
+        </label><br>
+        <label>Precio (price)<br>
+            <input name="price" type="number" required>
+        </label><br>
+        <label>Stock (opcional)<br>
+            <input name="stock" type="number" placeholder="0">
+        </label><br>
+        <label>Tags (opcional, comas)<br>
+            <input name="tags" type="text" placeholder="running,hombre">
+        </label><br><br>
+        
+        <button id="btnEnviar" type="submit">Crear zapato</button>
+    </form>
+
+    <p id="msg"></p>
+    <pre id="out"></pre>
+  </main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function(){
+
+    const form = document.getElementById('formZapato');
+    const out  = document.getElementById('out');
+    const msg  = document.getElementById('msg');
+    const btn  = document.getElementById('btnEnviar');
+    const endpoint = document.getElementById('endpoint');
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+
+      msg.textContent = '';
+      out.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+
+      const data = {
+        brand: form.brand.value.trim(),
+        model: form.model.value.trim(),
+        size: Number(form.size.value),
+        color: form.color.value.trim(),
+        price: Number(form.price.value),
+        stock: Number(form.stock.value) || 0,
+        tags: form.tags.value.trim() ? form.tags.value.split(',').map(t => t.trim()) : []
+      };
+
+      fetch(endpoint.value, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(function(response){
+        if (!response.ok) throw new Error("La API respondió con error");
+        return response.json();
+      })
+      .then(function(json){
+        msg.textContent = "Zapato creado con éxito";
+        out.textContent = JSON.stringify(json, null, 2);
+
+        form.reset(); 
+      })
+      .catch(err => {
+        console.error(err);
+        msg.textContent = "No se pudo crear el zapato";
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = "Crear zapato";
+      });
+
+    });
+  });
+</script>
+
+</body>
+</html>

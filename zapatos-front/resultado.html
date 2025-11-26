@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultado</title>
+</head>
+<body>
+  <h1>El resultado es:</h1>
+  <div id="resultado"></div>
+  <p id="msg" class="msg"></p>
+  <button id="btn">Cargar Lista</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let resultado = document.getElementById('resultado');
+    let boton = document.getElementById('btn');
+    let mensaje = document.getElementById('msg');
+
+    boton.addEventListener('click', async function() {
+        boton.textContent = 'Cargando...';
+
+        try {
+            const respuesta = await fetch("http://localhost:3000/zapatos", {
+                method: 'GET',
+                headers: { 'Accept': 'application/json' }
+            });
+
+            if (!respuesta.ok) {
+                throw new Error("Error al cargar los datos");
+            }else{
+              const data = await respuesta.json();
+              resultado.textContent = JSON.stringify(data);
+            }
+        } catch (err) {
+            mensaje.textContent = "Hubo un error al cargar la lista";
+        }
+
+        boton.textContent = 'Cargar Lista';
+    });
+});
+</script>
+
+</body>
+</html>
